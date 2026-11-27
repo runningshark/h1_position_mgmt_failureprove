@@ -39,17 +39,17 @@ def shuffled(S, k):
     q = quarter_id(S.t)
     cut = np.r_[0, np.flatnonzero(np.diff(q)) + 1, n]
     O, H, L, C = np.empty(n), np.empty(n), np.empty(n), np.empty(n)
+    gl, hl, ll, cl = gap.tolist(), hr.tolist(), lr.tolist(), cr.tolist()
     for a, b in zip(cut[:-1], cut[1:]):
         rng = np.random.default_rng(_key("shuf", k, S.sym, int(S.t[0]), int(S.t[a])))
-        p = a + rng.permutation(b - a)
-        ref = c[a - 1] if a > 0 else o[0] / gap[0]
-        f = np.log(gap[p]) + np.log(cr[p])
-        lc = np.log(ref) + np.cumsum(f)
-        C[a:b] = np.exp(lc)
-        prev = np.r_[ref, C[a:b - 1]]
-        O[a:b] = prev * gap[p]
-        H[a:b] = O[a:b] * hr[p]
-        L[a:b] = O[a:b] * lr[p]
+        p = (a + rng.permutation(b - a)).tolist()
+        prev = float(c[a - 1]) if a > 0 else float(o[0])
+        # 一根一根相乘（只用加减乘除），不同机器上算出来逐位相同
+        for i, j in enumerate(p, a):
+            Oi = prev * gl[j]
+            O[i], H[i], L[i] = Oi, Oi * hl[j], Oi * ll[j]
+            prev = Oi * cl[j]
+            C[i] = prev
     X = Shuf()
     X.sym, X.t, X.inu, X.fh, X.n, X.id = S.sym, S.t, S.inu, S.fh, S.n, S.id
     X.o, X.h, X.l, X.c = O, H, L, C

@@ -34,12 +34,17 @@ def flipped(S, k):
     gap[1:] = o[1:] / c[:-1]
     hr, lr, cr = h / o, l / o, c / o
     f = rng.random(S.n) < 0.5
-    g2, h2, l2, c2 = np.where(f, 1 / gap, gap), np.where(f, 1 / lr, hr), np.where(f, 1 / hr, lr), np.where(f, 1 / cr, cr)
-    C = np.exp(np.log(o[0]) + np.cumsum(np.log(g2) + np.log(c2)))
-    O = np.r_[o[0], C[:-1]] * g2
+    g2, h2, l2, c2 = (np.where(f, 1 / gap, gap).tolist(), np.where(f, 1 / lr, hr).tolist(), np.where(f, 1 / hr, lr).tolist(), np.where(f, 1 / cr, cr).tolist())
+    O, H, L, C = np.empty(S.n), np.empty(S.n), np.empty(S.n), np.empty(S.n)
+    prev = float(o[0])
+    for i in range(S.n):
+        Oi = prev * g2[i]
+        O[i], H[i], L[i] = Oi, Oi * h2[i], Oi * l2[i]
+        prev = Oi * c2[i]
+        C[i] = prev
     Y = Z.Shuf()
     Y.sym, Y.t, Y.inu, Y.fh, Y.n, Y.id = S.sym, S.t, S.inu, S.fh, S.n, S.id
-    Y.o, Y.h, Y.l, Y.c = O, O * h2, O * l2, C
+    Y.o, Y.h, Y.l, Y.c = O, H, L, C
     Y.atr = G.wilder_atr(Y.h, Y.l, Y.c)
     return Y
 
